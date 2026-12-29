@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>DWARKA EXPRESSWAY 3D — Endless Highway Driving Simulator</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Shared 3D Showroom Canvas (Main Menu & Garage) -->
+      <canvas id="garage-canvas"></canvas>
+
+      <!-- ==================== MAIN MENU SCREEN ==================== -->
+      <section id="menu-screen" class="screen active">
+        <header class="top-bar">
+          <div class="brand">
+            <span class="brand-tag">ENDLESS HIGHWAY SIMULATOR</span>
+            <h1>DWARKA <span>DRIVE</span></h1>
+          </div>
+          <div class="top-controls">
+            <button id="menu-btn-daynight" class="pill-btn"><span class="dot"></span> <span class="lbl-daynight">DAY MODE</span></button>
+            <button id="menu-btn-mute" class="pill-btn">SFX: <strong class="lbl-mute">ON</strong></button>
+            <div class="credits-pill">
+              <span class="cr-icon">CR</span>
+              <span class="credits-val">4,000</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="menu-layout">
+          <div class="menu-left">
+            <div class="menu-summary-card">
+              <div class="menu-label">ACTIVE VEHICLE</div>
+              <div class="menu-car-title" id="menu-car-name">Hyundai Verna Turbo (2023)</div>
+              <div class="menu-car-sub" id="menu-car-sub">STREET &amp; SUV • RANK 2046</div>
+            </div>
+
+            <div class="menu-summary-card">
+              <div class="menu-label">ENDLESS HIGHWAY MODE</div>
+              <div class="menu-endless-desc">
+                Free-roam infinite expressway — weave through traffic for Near Miss combos, open your sunroof, smash FASTag tolls &amp; evade 5-Star Police Chases.
+              </div>
+            </div>
+
+            <div class="menu-summary-card">
+              <div class="menu-label">SELECTED HIGHWAY</div>
+              <div class="menu-hw-row">
+                <div>
+                  <div class="menu-hw-name" id="menu-hw-name">Dwarka Expressway</div>
+                  <div class="menu-hw-meta" id="menu-hw-meta">INDIA • TRAFFIC ON • DAY</div>
+                </div>
+                <button id="btn-open-highway" class="secondary-btn compact">HIGHWAY</button>
+              </div>
+            </div>
+
+            <div class="menu-summary-card">
+              <div class="menu-label">STEERING CONTROLS</div>
+              <div class="ctrl-pills" id="menu-ctrl-pills">
+                <button class="ctrl-pill active" data-ctrl="arrows">ARROWS</button>
+                <button class="ctrl-pill" data-ctrl="wheel">WHEEL</button>
+                <button class="ctrl-pill" data-ctrl="tilt">TILT</button>
+              </div>
+            </div>
+
+            <div class="menu-cta-row">
+              <button id="btn-menu-play" class="play-glow-btn">▶ PLAY</button>
+              <button id="btn-open-garage" class="garage-nav-btn">GARAGE &amp; UPGRADES</button>
+            </div>
+          </div>
+
+          <div class="menu-right-hint">DRAG TO INSPECT CAR • PINCH OR SCROLL TO ZOOM</div>
+        </div>
+      </section>
+
+      <!-- ==================== HIGHWAY SELECTOR MODAL ==================== -->
+      <section id="highway-modal" class="modal-backdrop hidden">
+        <div class="modal-card highway-modal-card">
+          <div class="modal-head">
+            <h2>SELECT HIGHWAY</h2>
+            <button id="btn-close-highway" class="mini-btn">✕ CLOSE</button>
+          </div>
+
+          <div id="highway-cards" class="highway-cards"></div>
+
+          <div class="highway-toggles">
+            <button id="hw-toggle-traffic" class="pill-btn">TRAFFIC: <strong id="lbl-traffic">ON</strong></button>
+            <button id="hw-toggle-daynight" class="pill-btn"><span class="dot"></span> <span class="lbl-daynight">DAY MODE</span></button>
+            <button id="hw-toggle-autoaccel" class="pill-btn">AUTO-CRUISE: <strong class="lbl-autoaccel">OFF</strong></button>
+            <label class="sens-wrap">
+              TILT SENS:
+              <input id="tilt-sens-slider" type="range" min="0.6" max="2.4" step="0.1" value="1.35" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GARAGE SCREEN ==================== -->
+      <section id="garage-screen" class="screen">
+        <header class="top-bar">
+          <div class="brand" style="display:flex;align-items:center;gap:14px;">
+            <button id="btn-garage-back" class="pill-btn">← MENU</button>
+            <div>
+              <span class="brand-tag">SHOWROOM &amp; TUNING</span>
+              <h1>GARAGE</h1>
+            </div>
+          </div>
+
+          <div class="top-controls">
+            <button id="btn-garage-sunroof" class="pill-btn">SUNROOF: <strong id="lbl-garage-sunroof">CLOSED</strong></button>
+            <button id="btn-garage-lights" class="pill-btn">LIGHTS: <strong id="lbl-garage-lights">LOW</strong></button>
+            <button id="btn-garage-hazards" class="pill-btn">HAZARDS: <strong id="lbl-garage-hazards">OFF</strong></button>
+            <button id="btn-toggle-daynight" class="pill-btn"><span class="dot"></span> <span class="lbl-daynight">DAY MODE</span></button>
+            <button id="btn-toggle-autoaccel" class="pill-btn">AUTO-CRUISE: <strong class="lbl-autoaccel">OFF</strong></button>
+            <button id="btn-toggle-mute" class="pill-btn">SFX: <strong class="lbl-mute">ON</strong></button>
+            <div class="credits-pill">
+              <span class="cr-icon">CR</span>
+              <span class="credits-val" id="garage-credits">4,000</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="garage-hint">DRAG TO ROTATE • PINCH / SCROLL TO ZOOM • TEST SUNROOF TOP BAR</div>
+
+        <aside class="inspector-panel">
+          <div class="inspector-header">
+            <span id="insp-class" class="class-badge">STREET &amp; SUV</span>
+            <span class="rank-badge">RANK <strong id="insp-rank">2046</strong></span>
+          </div>
+          <h2 id="insp-name">Hyundai Verna Turbo (2023)</h2>
+          <p id="insp-tagline" class="tagline"></p>
+
+          <div class="section-label">PERFORMANCE &amp; UPGRADES (LVL 0–5)</div>
+          <div id="upgrade-list" class="upgrade-list"></div>
+
+          <div class="section-label">CUSTOM PAINT</div>
+          <div id="paint-swatches" class="paint-swatches"></div>
+
+          <div class="inspector-actions">
+            <button id="btn-primary-action" class="cta-btn">SELECT &amp; DRIVE</button>
+          </div>
+        </aside>
+
+        <footer class="roster-dock">
+          <div class="roster-header">
+            <div class="class-tabs" id="class-tabs">
+              <button class="tab-btn active" data-class="ALL">ALL (10)</button>
+              <button class="tab-btn" data-class="D">INDIAN ICONS</button>
+              <button class="tab-btn" data-class="C">LUXURY SUV</button>
+              <button class="tab-btn" data-class="B">LAMBO SUPER</button>
+              <button class="tab-btn" data-class="S">HYPER LEGENDS</button>
+            </div>
+            <div class="controls-legend">
+              <span><b>W/↑</b> Gas</span>
+              <span><b>A/D</b> Steer</span>
+              <span><b>S/↓</b> Drift (2× 360°)</span>
+              <span><b>SPACE</b> Nitro</span>
+              <span><b>O</b> Sunroof</span>
+              <span><b>H</b> Horn</span>
+              <span><b>C</b> 3 Cams</span>
+            </div>
+          </div>
+          <div id="car-carousel" class="car-carousel"></div>
+        </footer>
+      </section>
+
+      <!-- ==================== ENDLESS DRIVING SCREEN ==================== -->
+      <section id="race-screen" class="screen">
+        <canvas id="race-canvas"></canvas>
+        <canvas id="speedlines-canvas"></canvas>
+        <div id="heat-border-fx" class="heat-border-fx hidden"></div>
+
+        <div class="race-hud">
+          <!-- Top Left: Combo, Distance & Score -->
+          <div class="hud-top-left">
+            <div class="pos-box endless" id="hud-combo-box">
+              <span class="pos-num" id="hud-combo">x1</span>
+              <span class="pos-label">COMBO</span>
+            </div>
+
+            <div class="lap-box">
+              <div class="lap-row">
+                <span>DIST</span>
+                <strong><span id="hud-dist">0 m</span></strong>
+              </div>
+              <div class="progress-track">
+                <div id="hud-progress-fill" class="progress-fill"></div>
+              </div>
+              <div class="timer-row">SCORE: <span id="hud-score">0</span> • <span id="hud-timer">00:00</span></div>
+            </div>
+          </div>
+
+          <!-- Top Center: Heat Stars, Busted/Cooldown Bar & Banners -->
+          <div class="hud-top-center">
+            <div id="heat-meter" class="heat-meter hidden">
+              <span class="heat-title">HEAT</span>
+              <div class="heat-stars" id="heat-stars">☆☆☆☆☆</div>
+              <div id="heat-sub-bar" class="heat-sub-bar hidden">
+                <span id="heat-sub-label">BUSTED</span>
+                <div class="heat-sub-track"><div id="heat-sub-fill" class="heat-sub-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="status-pills">
+              <span id="pill-toll" class="status-pill gold hidden">SLOW DOWN FOR FASTAG (≤ 60 KM/H)</span>
+              <span id="pill-tunnel" class="status-pill hidden">UNDERPASS TUNNEL</span>
+              <span id="pill-drift" class="status-pill cyan hidden">DRIFTING</span>
+              <span id="pill-wrongway" class="status-pill wrongway hidden">WRONG WAY! 2× BONUS</span>
+            </div>
+
+            <div id="hud-banner" class="action-banner hidden"></div>
+          </div>
+
+          <!-- Top Right: Pause Button, Minimap, Quick Switchers & Collapsible Car Controls Panel -->
+          <div class="hud-top-right">
+            <div class="hud-top-right-head">
+              <button id="hud-btn-pause" class="pause-pill-btn" title="Pause (Esc / P)">
+                <span class="pause-icon">⏸</span>
+                <span>PAUSE</span>
+              </button>
+              <div class="minimap-wrap">
+                <canvas id="minimap-canvas" width="144" height="144"></canvas>
+              </div>
+            </div>
+            <div class="hud-quick-btns">
+              <button id="hud-btn-sunroof" class="mini-btn accent-cyan" title="Open/Close Sunroof (O)">SUNROOF: CLOSED</button>
+              <button id="hud-btn-cam" class="mini-btn" title="Switch Camera (C)">CAM</button>
+              <button id="hud-btn-ctrl" class="mini-btn" title="Switch Control Mode">CTRL: ARROWS</button>
+              <button id="hud-btn-autoaccel" class="mini-btn" title="Auto-Cruise">AUTO</button>
+              <button id="hud-btn-daynight" class="mini-btn" title="Day/Night">☀/☾</button>
+              <button id="hud-btn-mute" class="mini-btn" title="Sound">SFX</button>
+            </div>
+
+            <!-- Collapsible Driver-Controlled Car Features Panel -->
+            <div class="car-features-wrap">
+              <button id="btn-toggle-features" class="mini-btn features-toggle">CAR CONTROLS ▾</button>
+              <div id="car-features-panel" class="car-features-panel">
+                <button id="feat-sunroof" class="feat-btn">SUNROOF: <strong id="feat-sunroof-val">CLOSED</strong></button>
+                <button id="feat-lights" class="feat-btn">LIGHTS: <strong id="feat-lights-val">LOW</strong></button>
+                <button id="feat-hazards" class="feat-btn">HAZARDS: <strong id="feat-hazards-val">OFF</strong></button>
+                <button id="feat-horn" class="feat-btn horn">HORN [H]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Left: Balance, Stunt Feed, Steering Controls & Left-Side Brake Pedal -->
+          <div class="hud-bottom-left">
+            <div class="hud-cr-row">
+              <div class="session-cr">FASTag BAL: <strong id="hud-total-cr">₹4,000</strong></div>
+              <div class="session-cr">EARNED: <strong id="hud-stunt-cr">+0</strong></div>
+            </div>
+            <div id="hud-feed" class="stunt-feed"></div>
+
+            <!-- 1. Arrow Buttons -->
+            <div id="ctrl-arrows-zone" class="touch-steer-row">
+              <button id="btn-touch-left" class="touch-btn steer-btn">◀</button>
+              <button id="btn-touch-right" class="touch-btn steer-btn">▶</button>
+            </div>
+
+            <!-- 2. Rotatable Steering Wheel with Metallic Honda "H" Emblem -->
+            <div id="ctrl-wheel-zone" class="wheel-zone hidden">
+              <div id="wheel-wrap" class="steering-wheel-wrap">
+                <div id="wheel-graphic" class="steering-wheel">
+                  <div class="wheel-spoke h"></div>
+                  <div class="wheel-spoke v"></div>
+                  <div class="wheel-hub">
+                    <svg class="honda-emblem-svg" viewBox="0 0 64 64" aria-label="Honda H Emblem">
+                      <defs>
+                        <linearGradient id="hondaChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#ffffff" />
+                          <stop offset="50%" stop-color="#cbd5e1" />
+                          <stop offset="100%" stop-color="#64748b" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M14 14 L50 14 Q53 32 48 50 L16 50 Q11 32 14 14 Z"
+                        fill="none"
+                        stroke="url(#hondaChrome)"
+                        stroke-width="3.6"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M19 18 L25.5 18 L27.5 29.5 L36.5 29.5 L38.5 18 L45 18 L42.5 46 L36 46 L36.5 34.5 L27.5 34.5 L28 46 L21.5 46 Z"
+                        fill="url(#hondaChrome)"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <span class="ctrl-hint">DRAG WHEEL</span>
+            </div>
+
+            <!-- 3. Tilt Controls -->
+            <div id="ctrl-tilt-zone" class="tilt-zone hidden">
+              <button id="btn-enable-tilt" class="mini-btn hidden">ENABLE GYRO</button>
+              <div class="tilt-meter"><div id="tilt-bar-indicator" class="tilt-dot"></div></div>
+              <input id="tilt-fallback-slider" type="range" min="-1" max="1" step="0.05" value="0" title="Desktop Tilt Test" />
+              <span class="ctrl-hint">TILT DEVICE / SLIDER</span>
+            </div>
+
+            <!-- Bottom-Left Brake / Reverse Pedal (aligned with Race Pedal on Right) -->
+            <div class="left-pedal-row">
+              <button id="btn-touch-drift" class="pedal-btn brake-pedal">
+                <span class="pedal-tread"></span>
+                <span class="pedal-title">BRAKE</span>
+                <small>S / 2×360°</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Center: Multi-Stage Segmented Nitro Bar -->
+          <div class="hud-bottom-center">
+            <div class="nitro-header">
+              <span id="nitro-stage-label" class="nitro-stage-label">NITRO READY</span>
+              <span id="nitro-hint" class="nitro-hint">SPACE: BOOST</span>
+            </div>
+            <div id="nitro-bar-shell" class="nitro-bar-shell">
+              <div class="perfect-zone"></div>
+              <div id="nitro-bar-fill" class="nitro-bar-fill"></div>
+              <div class="nitro-segments">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Right: Gear Shifter (P/R/N/D + Auto/Manual), Pedals (Brake/Race) & Speedometer -->
+          <div class="hud-bottom-right">
+            <div class="gear-shifter-panel">
+              <div class="prnd-row">
+                <button class="prnd-btn" data-gear="P">P</button>
+                <button class="prnd-btn" data-gear="R">R</button>
+                <button class="prnd-btn" data-gear="N">N</button>
+                <button class="prnd-btn active" data-gear="D">D</button>
+              </div>
+              <div class="trans-row">
+                <button id="btn-trans-mode" class="trans-mode-btn">AUTO</button>
+                <button id="btn-gear-down" class="shift-btn" title="Shift Down (Q)">− Q</button>
+                <button id="btn-gear-up" class="shift-btn" title="Shift Up (E)">+ E</button>
+              </div>
+            </div>
+
+            <div class="pedals-and-speedo">
+              <div class="speedo-card">
+                <div class="speedo-top">
+                  <span class="gear-badge">G<strong id="hud-gear">1</strong></span>
+                  <span class="car-tag" id="hud-car-name">VERNA 2023</span>
+                </div>
+                <div class="speed-readout">
+                  <span id="hud-speed">0</span>
+                  <small>KM/H</small>
+                </div>
+                <div class="rpm-bar"><div id="hud-rpm-fill" class="rpm-fill"></div></div>
+              </div>
+
+              <div class="pedals-row">
+                <button id="btn-touch-nitro" class="touch-btn nitro-btn">NITRO</button>
+                <button id="btn-touch-gas" class="pedal-btn race-pedal">
+                  <span class="pedal-tread"></span>
+                  <span class="pedal-title">RACE</span>
+                  <small>W / GAS</small>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Glassmorphic Pause Modal -->
+        <div id="pause-modal" class="modal-backdrop pause-backdrop hidden">
+          <div class="modal-card pause-card">
+            <div class="pause-tag">SIMULATOR PAUSED</div>
+            <h2>PAUSE MENU</h2>
+
+            <div class="pause-primary-grid">
+              <button id="btn-resume" class="cta-btn">▶ RESUME</button>
+              <button id="btn-pause-garage" class="secondary-btn">GARAGE</button>
+              <button id="btn-restart" class="secondary-btn">RESTART</button>
+              <button id="btn-pause-highway" class="secondary-btn">CHANGE HIGHWAY</button>
+            </div>
+
+            <div class="pause-settings-box">
+              <div class="menu-label">CONTROLS &amp; SETTINGS</div>
+
+              <div class="ctrl-pills" id="pause-ctrl-pills">
+                <button class="ctrl-pill" data-ctrl="wheel">STEERING WHEEL</button>
+                <button class="ctrl-pill" data-ctrl="arrows">ARROW BUTTONS</button>
+                <button class="ctrl-pill" data-ctrl="tilt">TILT</button>
+              </div>
+
+              <div class="pause-toggles-row">
+                <button id="btn-pause-daynight" class="pill-btn"><span class="dot"></span> <span class="lbl-daynight">DAY MODE</span></button>
+                <button id="btn-pause-traffic" class="pill-btn">TRAFFIC: <strong class="lbl-traffic-sync">ON</strong></button>
+                <button id="btn-pause-mute" class="pill-btn">SFX: <strong class="lbl-mute">ON</strong></button>
+              </div>
+
+              <label class="volume-row">
+                <span>SOUND VOLUME</span>
+                <input id="pause-volume-slider" type="range" min="0" max="1" step="0.05" value="0.85" />
+                <strong id="lbl-volume-pct">85%</strong>
+              </label>
+            </div>
+
+            <div class="modal-actions row" style="margin-top:12px;">
+              <button id="btn-end-run" class="secondary-btn">SAVE &amp; END RUN</button>
+              <button id="btn-quit-menu" class="secondary-btn danger">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- End Run / Busted Modal -->
+        <div id="results-modal" class="modal-backdrop hidden">
+          <div class="modal-card results-card">
+            <div class="results-badge" id="res-pos-badge">HIGHWAY RUN</div>
+            <h2 id="res-headline">DRIVE COMPLETE!</h2>
+
+            <div class="results-grid">
+              <div class="res-stat"><span>DISTANCE</span><strong id="res-val-1">0.00 KM</strong></div>
+              <div class="res-stat"><span>SCORE</span><strong id="res-val-2">0</strong></div>
+              <div class="res-stat"><span>POLICE KD</span><strong id="res-pkd">0</strong></div>
+              <div class="res-stat"><span>TOTAL KD</span><strong id="res-kd">0</strong></div>
+            </div>
+
+            <div class="payout-box">
+              <div><span>DISTANCE BONUS</span><strong id="res-finish-cr">+0 CR</strong></div>
+              <div><span>STUNTS, NEAR MISS &amp; POLICE</span><strong id="res-stunt-cr">+0 CR</strong></div>
+              <div class="total-row"><span>TOTAL EARNED</span><strong id="res-total-cr">+0 CR</strong></div>
+            </div>
+
+            <div class="modal-actions row">
+              <button id="btn-race-again" class="secondary-btn">DRIVE AGAIN</button>
+              <button id="btn-results-menu" class="cta-btn">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
