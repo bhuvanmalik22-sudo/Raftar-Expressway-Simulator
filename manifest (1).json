@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Raftar-Expressway-Simulator-z1mm.vercel",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "raftar-expressway-simulator-z1mm.vercel",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "Raftar-Expressway-Simulator",
+  "description": "make a mobile app"
+}
